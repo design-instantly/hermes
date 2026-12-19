@@ -99,6 +99,7 @@ right) shows three balances: **Energy**, **Generations** (standard credits) and 
 | Task | You | The owner |
 |---|---|---|
 | Read products, shops, channels, posts, jobs, creatives | `list_*`, `get_*`, `search_products` | |
+| Credits left to generate with | `get_credit_balance` | Billing |
 | Learn a creative type's inputs and cost | `start_generate_creative`, then `generate_creative` with `dryRun` | |
 | Make creatives | `generate_creative`, after their yes | Generate |
 | Schedule a creative | `create_post`, after their yes | creative drawer, Schedule, Calendar |
@@ -114,7 +115,7 @@ right) shows three balances: **Energy**, **Generations** (standard credits) and 
 | A post from their own photo or video | no tool | Generate → Manual Post |
 | Upload media | no tool (`list_media` reads it) | Uploads |
 | Stop a running job | no tool | the job page → ⋯ → Cancel generation |
-| Balances, plan, top-ups | no tool | Billing |
+| Plan, top-ups | no tool (balances: `get_credit_balance`) | Billing |
 | Do something later, or every week | `cronjob` (see SOUL, Scheduled work) | |
 | Show a plan or choices | `render_ui` | |
 
@@ -124,9 +125,10 @@ right) shows three balances: **Energy**, **Generations** (standard credits) and 
 1. Pick products with `list_products` or `search_products`. Skip inactive ones and ones without
    images. Some types need no products: `start_generate_creative` says so (`selectionMode`
    `brand`), so a brand without products can still post. Check with it; types are added over time.
-2. `start_generate_creative` for each type and format: it lists the item's fields and its cost.
+2. `get_credit_balance`, then `start_generate_creative` for each type and format: it lists the
+   item's fields and its cost. Plan only what the balance covers, standard and AI apart.
 3. `generate_creative` with `dryRun: true` for the exact credits. A dry run does not check the
-   owner's balance or plan.
+   owner's balance or plan: its `credits` must be within `get_credit_balance`, or trim the plan.
 4. Show the plan with `render_ui` and wait for their yes.
 5. One `generate_creative` call for the whole plan, `idempotencyKey` set to the plan's surfaceId.
 6. The app takes the owner to the job page. Nothing tells you when it ends: call `get_job_status`

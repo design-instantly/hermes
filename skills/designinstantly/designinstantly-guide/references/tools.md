@@ -8,6 +8,7 @@ pinned to this one brand. Tools appear as `mcp_designinstantly_<name>`.
 | Tool | Gives | Watch out |
 |---|---|---|
 | `get_current_brand` | brand id, name, slug, logo | no description, colours or fonts |
+| `get_credit_balance` | standard and AI credits left, the balance a real `generate_creative` checks | not Energy, not the plan |
 | `get_brand_settings` | caption instructions per platform; TikTok defaults (under `tiktok.post_settings`) | not the include-logo default; read only |
 | `list_products` | newest products with images (image `id`s are what `imageIds` takes) | up to 100, no paging, no status filter: check `status` yourself; no prices |
 | `search_products` | products matching words in title or description | |
@@ -23,15 +24,16 @@ pinned to this one brand. Tools appear as `mcp_designinstantly_<name>`.
 
 ## Making creatives
 
-1. `start_generate_creative(contentType, format)`: the item's fields, selection rules and cost.
+1. `get_credit_balance()`: what the plan can spend, standard and AI apart. Plan within it.
+2. `start_generate_creative(contentType, format)`: the item's fields, selection rules and cost.
    Manual Post isn't possible over your tools. Its quote note says 200 characters for a quote; the
    real limit is 110 (200 is the theme).
-2. `generate_creative({items, dryRun: true})`: the exact credits. It checks the products and images
-   but **not** the balance or plan.
-3. Show the plan (`render_ui`), wait for yes.
-4. `generate_creative({items, title, idempotencyKey})`: one call for the whole plan, key = the plan's
+3. `generate_creative({items, dryRun: true})`: the exact credits. It checks the products and images
+   but **not** the balance or plan, so compare its `credits` with step 1 yourself.
+4. Show the plan (`render_ui`), wait for yes.
+5. `generate_creative({items, title, idempotencyKey})`: one call for the whole plan, key = the plan's
    surfaceId, so a repeat returns the same job instead of paying twice. Returns `{"jobId"}`.
-5. The app takes the owner to the job page and docks your chat there. Ignore the tool text saying a
+6. The app takes the owner to the job page and docks your chat there. Ignore the tool text saying a
    job view will post a message when it finishes: nothing tells you here. Check with
    `get_job_status` when the owner asks, or before you report.
 
@@ -80,7 +82,7 @@ credits. You need X but have Y", "{type} is available on the Growth and Enterpri
 | Reschedule; edit a scheduled post; pick a Pinterest board; TikTok options per post | Calendar or the creative drawer |
 | Retry a failed post | the creative drawer (schedule it again) |
 | Stop a running job | the job page → ⋯ → Cancel generation |
-| Balances, plan, top-ups, invoices | Billing |
+| Plan, top-ups, invoices (you can read balances with `get_credit_balance`) | Billing |
 | Create or switch brands | the brand switcher in the header |
 | Talk to a person | Support |
 
